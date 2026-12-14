@@ -28,8 +28,16 @@ function renderParts(){
  document.querySelectorAll(".part").forEach(b=>b.addEventListener("click",()=>addPart(b.dataset.id)));
 }
 function renderBuild(){
- $("build-area").innerHTML=build.length?build.map((id,i)=>{const p=parts.find(x=>x.id===id);return '<div class="build-item"><span class="num">'+String(i+1).padStart(2,"0")+'</span><span>'+p.emoji+'</span><span class="name">'+p.name+'</span><button class="remove" data-index="'+i+'" aria-label="移除">×</button></div>'}).join(""):'<div class="empty-state"><span>＋</span><b>從左邊選擇第一個零件</b><small>你可以逐步組裝，不用一次答對。</small></div>';
+ $("build-area").innerHTML=build.length?build.map((id,i)=>{const p=parts.find(x=>x.id===id);return '<div class="build-item" draggable="true" data-index="'+i+'"><span class="drag-handle" aria-hidden="true" title="上下拖曳排序">⠿</span><span class="num">'+String(i+1).padStart(2,"0")+'</span><span>'+p.emoji+'</span><span class="name">'+p.name+'</span><button class="remove" data-index="'+i+'" aria-label="移除">×</button></div>'}).join(""):'<div class="empty-state"><span>＋</span><b>從左邊選擇第一個零件</b><small>你可以逐步組裝，不用一次答對。</small></div>';
  document.querySelectorAll(".remove").forEach(b=>b.addEventListener("click",()=>{build.splice(Number(b.dataset.index),1);hasRun=false;renderBuild();resetResult()}));
+ let draggedIndex=null;
+ document.querySelectorAll(".build-item").forEach(item=>{
+  item.addEventListener("dragstart",e=>{draggedIndex=Number(item.dataset.index);item.classList.add("dragging");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",String(draggedIndex));});
+  item.addEventListener("dragover",e=>{e.preventDefault();e.dataTransfer.dropEffect="move";item.classList.add("drag-over");});
+  item.addEventListener("dragleave",()=>item.classList.remove("drag-over"));
+  item.addEventListener("drop",e=>{e.preventDefault();item.classList.remove("drag-over");const from=draggedIndex;const to=Number(item.dataset.index);if(from===null||from===to)return;const [moved]=build.splice(from,1);build.splice(to,0,moved);hasRun=false;renderBuild();resetResult();showFeedback("流程順序已調整！記得重新執行實驗。","");});
+  item.addEventListener("dragend",()=>{draggedIndex=null;document.querySelectorAll(".build-item").forEach(el=>el.classList.remove("dragging","drag-over"));});
+ });
 }
 function addPart(id){if(build.includes(id)){showFeedback("這個零件已經在組裝台了。你可以再選其他零件。","");return}build.push(id);hasRun=false;renderBuild();const p=parts.find(x=>x.id===id);showNote(p);resetResult()}
 function showNote(p){$("learning-note").innerHTML='<div class="note-grid"><div><b>它是什麼？</b><p>'+p.desc+'</p></div><div><b>輸入 → 輸出</b><p>'+p.input+' → '+p.output+'</p></div><div><b>PM 要確認什麼？</b><p>'+p.pm+'</p></div></div>'}
