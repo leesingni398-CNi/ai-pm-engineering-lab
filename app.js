@@ -1,82 +1,49 @@
-const parts=[
-{id:"ocr",group:"資料處理",name:"OCR 文字辨識",emoji:"📷",desc:"把掃描圖片或 PDF 裡的文字讀出來。",input:"掃描檔、圖片或 PDF",output:"可搜尋的文字",pm:"確認掃描品質、表格與手寫文字的辨識率。"},
-{id:"clean",group:"資料處理",name:"Data Cleaning 資料清理",emoji:"🧹",desc:"整理錯字、重複內容與混亂格式。",input:"原始文字或資料",output:"較乾淨一致的資料",pm:"定義資料格式、缺漏處理方式與驗收規則。"},
-{id:"chunk",group:"知識庫 / RAG",name:"Chunking 文字切塊",emoji:"✂️",desc:"把長文件切成適合搜尋的小段落。",input:"完整文件文字",output:"多個文字片段",pm:"確認切塊大小、段落邊界，避免條款被切斷。"},
-{id:"embed",group:"知識庫 / RAG",name:"Embedding 向量化",emoji:"🔢",desc:"把文字轉成電腦能比較語意的數字座標。",input:"文字片段",output:"向量表示",pm:"確認語言支援、模型成本與搜尋品質。"},
-{id:"vector",group:"知識庫 / RAG",name:"Vector Database 向量資料庫",emoji:"🗄️",desc:"保存文字向量，讓系統可以依意思找資料。",input:"向量與文件資訊",output:"可檢索的知識庫",pm:"確認權限、更新頻率、資料隔離與備份。"},
-{id:"retrieve",group:"知識庫 / RAG",name:"Retrieval 檢索",emoji:"🔎",desc:"依照問題，從知識庫找出相關段落。",input:"使用者問題",output:"相關文件片段",pm:"測試能否找到正確條款，並檢查漏找與誤找。"},
-{id:"rag",group:"知識庫 / RAG",name:"RAG 檢索增強生成",emoji:"🧩",desc:"先找文件證據，再把證據交給語言模型回答。",input:"問題＋檢索到的文件內容",output:"有文件依據的回答",pm:"確認回答能追溯來源，找不到資料時要能拒答。"},
-{id:"llm",group:"AI 模型",name:"LLM 大型語言模型",emoji:"🧠",desc:"理解文字、整理資訊並產生自然語言回答。",input:"提示詞與上下文",output:"文字回答",pm:"確認模型能力、成本、速度與適用範圍。"},
-{id:"prompt",group:"AI 模型",name:"Prompt 提示詞",emoji:"💬",desc:"告訴模型角色、任務、回答格式與限制。",input:"任務指令",output:"模型遵循的回答規則",pm:"定義回答格式、語氣、禁止事項與範例。"},
-{id:"workflow",group:"流程與 Agent",name:"Workflow 工作流程",emoji:"🔀",desc:"把步驟和條件安排成固定流程。",input:"任務步驟與條件",output:"可重複執行的流程",pm:"畫清楚流程、例外情況、負責人與交接點。"},
-{id:"agent",group:"流程與 Agent",name:"AI Agent 智能代理",emoji:"🤖",desc:"依目標判斷下一步，並在授權範圍內使用工具。",input:"目標、規則與可用工具",output:"多步驟任務結果",pm:"設定權限邊界、人工確認點與操作紀錄。"},
-{id:"api",group:"系統整合",name:"API 系統介面",emoji:"🔌",desc:"讓不同軟體依約定格式交換資料。",input:"請求與參數",output:"其他系統回傳的資料",pm:"確認串接範圍、錯誤處理、安全性與責任窗口。"},
-{id:"guard",group:"測試與治理",name:"Guardrails 安全護欄",emoji:"🛡️",desc:"限制不適當回答、敏感資料外洩或越權操作。",input:"使用者問題與模型回答",output:"通過規則的內容或攔截結果",pm:"定義敏感資料規則、拒答條件與升級處理方式。"},
-{id:"eval",group:"測試與治理",name:"Evaluation 成效評估",emoji:"🧪",desc:"用測試題目衡量回答是否正確、有根據。",input:"測試問題、標準答案與系統輸出",output:"品質分數與問題清單",pm:"建立測試集、通過門檻與上線驗收條件。"},
-{id:"monitor",group:"部署與維運",name:"Monitoring 系統監控",emoji:"📈",desc:"上線後追蹤錯誤、速度、使用量與成本。",input:"系統運作紀錄",output:"警示與營運指標",pm:"設定 SLA、告警門檻、回報窗口與改善節奏。"}
-];
-const levelInfo={
-1:{title:"認識 AI 助理的基本零件",desc:"先從零件庫選一個技術，看看它在合約 AI 助理裡負責什麼工作。",icon:"🧩",groups:["AI 模型","知識庫 / RAG"]},
-2:{title:"組裝一套能讀懂合約的 AI 系統",desc:"跨模組組合資料處理、知識庫與模型，讓系統能根據合約內容回答問題。",icon:"⚙️",groups:["資料處理","知識庫 / RAG","AI 模型","系統整合","測試與治理"]},
-3:{title:"你是 AI PM：救援即將上線的合約助理",desc:"客戶下週要試用，但目前系統會答錯條款。你要安排技術、測試、風險與交付。",icon:"🚨",groups:["資料處理","知識庫 / RAG","AI 模型","流程與 Agent","系統整合","測試與治理","部署與維運"]}
-};
-let level=1,build=[],selected=null,hasRun=false;
 const $=id=>document.getElementById(id);
-function renderParts(){
- const groups=levelInfo[level].groups;
- $("parts-list").innerHTML=groups.map(g=>{const items=parts.filter(p=>p.group===g);return items.length?'<div class="part-group"><h4>'+g+'</h4>'+items.map(p=>'<button class="part" data-id="'+p.id+'"><span class="emoji">'+p.emoji+'</span><span><strong>'+p.name+'</strong><small>'+p.desc+'</small></span></button>').join("")+'</div>':""}).join("");
- document.querySelectorAll(".part").forEach(b=>b.addEventListener("click",()=>addPart(b.dataset.id)));
-}
-function renderBuild(){
- $("build-area").innerHTML=build.length?build.map((id,i)=>{const p=parts.find(x=>x.id===id);return '<div class="build-item" draggable="true" data-index="'+i+'"><span class="drag-handle" aria-hidden="true" title="上下拖曳排序">⠿</span><span class="num">'+String(i+1).padStart(2,"0")+'</span><span>'+p.emoji+'</span><span class="name">'+p.name+'</span><button class="remove" data-index="'+i+'" aria-label="移除">×</button></div>'}).join(""):'<div class="empty-state"><span>＋</span><b>從左邊選擇第一個零件</b><small>你可以逐步組裝，不用一次答對。</small></div>';
- document.querySelectorAll(".remove").forEach(b=>b.addEventListener("click",()=>{build.splice(Number(b.dataset.index),1);hasRun=false;renderBuild();resetResult()}));
- let draggedIndex=null;
- document.querySelectorAll(".build-item").forEach(item=>{
-  item.addEventListener("dragstart",e=>{draggedIndex=Number(item.dataset.index);item.classList.add("dragging");e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",String(draggedIndex));});
-  item.addEventListener("dragover",e=>{e.preventDefault();e.dataTransfer.dropEffect="move";item.classList.add("drag-over");});
-  item.addEventListener("dragleave",()=>item.classList.remove("drag-over"));
-  item.addEventListener("drop",e=>{e.preventDefault();item.classList.remove("drag-over");const from=draggedIndex;const to=Number(item.dataset.index);if(from===null||from===to)return;const [moved]=build.splice(from,1);build.splice(to,0,moved);hasRun=false;renderBuild();resetResult();showFeedback("流程順序已調整！記得重新執行實驗。","");});
-  item.addEventListener("dragend",()=>{draggedIndex=null;document.querySelectorAll(".build-item").forEach(el=>el.classList.remove("dragging","drag-over"));});
- });
-}
-function addPart(id){if(build.includes(id)){showFeedback("這個零件已經在組裝台了。你可以再選其他零件。","");return}build.push(id);hasRun=false;renderBuild();const p=parts.find(x=>x.id===id);showNote(p);resetResult()}
-function showNote(p){$("learning-note").innerHTML='<div class="note-grid"><div><b>它是什麼？</b><p>'+p.desc+'</p></div><div><b>輸入 → 輸出</b><p>'+p.input+' → '+p.output+'</p></div><div><b>PM 要確認什麼？</b><p>'+p.pm+'</p></div></div>'}
-function showFeedback(t,type){$("feedback").textContent=t;$("feedback").className="feedback "+(type||"")}
-function resetResult(){$("answer").className="answer";$("answer").innerHTML="<span>AI 助理回答</span><p>組裝內容已更新，請重新執行實驗。</p>";$("system-state").textContent="系統狀態：等待測試";showFeedback("零件已更新。按下「執行實驗」檢查系統是否具備回答能力。","")}
-function run(){
- const s=new Set(build);let ok=false,why="",answer="";
- if(level===1){ok=build.length>0;why=ok?"你已經開始認識系統零件。注意：單一技術通常只負責整套系統中的一個工作，不能獨立完成合約問答。":"先選一個零件，再執行實驗。";answer=ok?"已辨識你選擇的技術。單一零件還不能完成整套合約問答。":"目前沒有組裝任何零件。"}
- else{
- const missing=[];
- if(!s.has("llm"))missing.push("LLM：負責理解問題並產生回答");
- if(!s.has("prompt"))missing.push("Prompt：定義回答任務與格式");
- if(!s.has("rag"))missing.push("RAG：把文件檢索結果交給模型作答");
- if(!s.has("retrieve"))missing.push("Retrieval：從知識庫找出相關條款");
- if(!s.has("vector"))missing.push("Vector Database：保存可搜尋的向量資料");
- if(!s.has("embed"))missing.push("Embedding：將文字轉成向量");
- if(level>=2&&!s.has("chunk"))missing.push("Chunking：將長文件切成可檢索片段");
- if(level>=2&&!s.has("ocr"))missing.push("OCR：若來源是掃描檔，先辨識文字");
- if(level===3&&!s.has("guard"))missing.push("Guardrails：保護敏感資料並限制不安全回答");
- if(level===3&&!s.has("eval"))missing.push("Evaluation：用測試題驗證正確率");
- ok=missing.length===0;
- why=ok?"核心流程完整！系統能從合約知識庫找到付款條款，再由模型整理答案。":"目前流程還不完整。缺少："+missing.join("；");
- answer=ok?"根據合約第六條，付款期限為貨品驗收完成且收到發票後 30 日內。":"目前無法可靠回答付款期限。請檢查流程是否缺少必要零件，避免模型只憑一般知識猜答案。";
- if(ok&&s.has("guard"))answer+="（回答已通過安全規則檢查。）";
- if(ok&&s.has("eval"))answer+="（已完成基本測試檢核。）";
- }
- $("answer").className="answer "+(ok&&level>1?"success":level>1?"fail":"");
- $("answer").innerHTML="<span>AI 助理回答</span><p>"+answer+"</p>";
- $("system-state").textContent="系統狀態："+(ok?"已完成模擬測試":"尚未通過測試");
- showFeedback(why,ok?"good":level===1?"":"bad");hasRun=true;
- if(ok&&level===1)showNote(parts.find(p=>p.id===build[build.length-1]));
-}
-function renderChallenge(){
- $("pm-challenge").hidden=level!==3;if(level!==3)return;
- $("challenge-content").innerHTML='<div class="challenge"><div class="challenge-card"><h4>📌 客戶需求</h4><p>客戶希望員工能查詢合約付款條件。下週要安排 20 位員工試用。合約含掃描 PDF，且不可讓不同客戶看到彼此資料。</p><h4>⚠️ 專案限制</h4><p>工程團隊本週只剩 3 個工作天；不能為了趕交期省略基本品質與權限測試。</p></div><div class="challenge-card"><h4>🧭 PM 決策</h4><p>請選擇你會優先安排的工作：</p><label class="choice"><input type="radio" name="decision" value="a">先做完整 Agent 自動化，功能越多越好。</label><label class="choice"><input type="radio" name="decision" value="b">先確認文件辨識、檢索正確性與客戶資料隔離，再縮小 MVP 試用範圍。</label><label class="choice"><input type="radio" name="decision" value="c">先上線，再請使用者回報 AI 哪裡答錯。</label><button class="primary-btn" id="decision-btn">提交 PM 決策</button><div id="decision-result" class="feedback">選擇後查看決策解析。</div></div></div>';
- $("decision-btn").addEventListener("click",()=>{const v=document.querySelector('input[name="decision"]:checked');const out=$("decision-result");if(!v){out.textContent="請先選擇一個決策。";return}if(v.value==="b"){out.textContent="判斷正確！PM 應先保護資料與確保核心答案品質，再控制 MVP 範圍，安排可驗收的小規模試用。";out.className="feedback good"}else{out.textContent="這個選擇風險偏高。AI 專案不能只追求功能或趕上線；資料權限與回答正確性是核心驗收條件。";out.className="feedback bad"}});
-}
-function setLevel(n){level=n;build=[];selected=null;hasRun=false;document.querySelectorAll(".level").forEach(b=>b.classList.toggle("active",Number(b.dataset.level)===level));$("level-label").textContent="LEVEL "+level+" / 3";$("progress-bar").style.width=(level/3*100)+"%";$("mission-title").textContent=levelInfo[level].title;$("mission-desc").textContent=levelInfo[level].desc;$("mission-icon").textContent=levelInfo[level].icon;renderParts();renderBuild();renderChallenge();resetResult();$("learning-note").innerHTML="<p>選擇一個零件，開始了解它在 AI 系統中的角色。</p>"}
-document.querySelectorAll(".level").forEach(b=>b.addEventListener("click",()=>setLevel(Number(b.dataset.level))));
-$("clear-btn").addEventListener("click",()=>{build=[];renderBuild();resetResult()});
-$("run-btn").addEventListener("click",run);
-setLevel(1);
+const terms=[
+{term:"OCR",name:"文字辨識",desc:"把掃描圖片或紙本文件中的文字轉成電腦可讀取的文字。",example:"掃描版合約 PDF 必須先辨識文字。",hint:"想像把紙本合約變成可複製、可搜尋的文字。",opts:["OCR","Embedding","API","Monitoring"]},
+{term:"Chunking",name:"文字切塊",desc:"把很長的文件切成較小、方便搜尋的段落，同時盡量保留條款完整性。",example:"將 30 頁合約拆成付款、交貨、違約責任等段落。",hint:"關鍵字是「切成小段」，不是翻譯或摘要。",opts:["Prompt","Chunking","Guardrails","Workflow"]},
+{term:"Embedding",name:"向量化",desc:"把文字轉成一組數字座標，讓系統可以比較兩段文字的語意是否接近。",example:"「何時要付款？」與「付款期限」即使字不同，也可能被判斷為意思相近。",hint:"把文字轉成電腦可計算的數字表示。",opts:["Embedding","OCR","LLM","API"]},
+{term:"Vector Database",name:"向量資料庫",desc:"儲存文字向量與來源資訊，讓系統可以依照語意搜尋相關內容。",example:"在大量合約段落中，找出與付款問題最相關的段落。",hint:"它像專門存放語意索引、供檢索使用的資料庫。",opts:["RAG","Vector Database","Prompt","Evaluation"]},
+{term:"Retrieval",name:"檢索",desc:"收到問題後，從知識庫找出最相關的文件段落，交給後續模型使用。",example:"使用者問付款期限，系統找出合約第六條。",hint:"重點在「找出資料」，不是生成答案。",opts:["Monitoring","Agent","Retrieval","Data Cleaning"]},
+{term:"RAG",name:"檢索增強生成",desc:"先從外部知識庫找證據，再讓語言模型根據找到的內容回答。",example:"先找到合約第六條，再回答付款期限是 30 天。",hint:"回答前先查資料，降低模型憑空猜測。",opts:["RAG","OCR","API","Chunking"]},
+{term:"LLM",name:"大型語言模型",desc:"能理解與生成文字的 AI 模型，負責整理語言、理解問題並產生回答。",example:"把檢索到的合約內容整理成員工看得懂的答案。",hint:"它是負責理解、生成文字的核心模型。",opts:["Vector Database","LLM","Workflow","Guardrails"]},
+{term:"Prompt",name:"提示詞",desc:"給模型的任務指令，說明角色、目標、回答格式與限制。",example:"要求 AI 只根據合約回答，並附上條款名稱。",hint:"不是模型本身，而是交代模型該怎麼做的指令。",opts:["Prompt","Embedding","OCR","Monitoring"]},
+{term:"API",name:"應用程式介面",desc:"讓不同軟體依照約定格式互相傳送請求與資料。",example:"合約 AI 將到期日期傳送到公司行事曆系統。",hint:"不同系統之間溝通的接口。",opts:["Evaluation","API","RAG","Chunking"]},
+{term:"Guardrails",name:"安全護欄",desc:"設定系統可做與不可做的界線，例如敏感資料遮蔽、權限限制及拒答規則。",example:"員工不能查詢其他客戶的合約內容。",hint:"像護欄一樣限制越權或不安全行為。",opts:["LLM","Retrieval","Guardrails","Embedding"]}
+];
+const stages=[
+{id:1,title:"找出付款期限",level:"入門｜單一條款查詢",ask:"這份合約的付款期限是幾天？",contract:"晴日科技與遠山商行產品採購合約",clauses:[["第五條｜付款方式","買方應於收到發票且完成貨品驗收後 <mark>30 日內</mark>，以銀行轉帳方式支付款項。"],["第六條｜交貨期限","賣方應於訂單確認後 20 個工作日內交貨。"]],target:"付款期限為收到發票且完成驗收後 30 日內。",required:["chunk","embed","vector","retrieve","rag","llm","prompt"],hint:"這是文字型 PDF，不需要 OCR。要讓系統從文件中找出付款條款，再整理答案。",why:"本題只需完成「文件切段 → 建立可搜尋索引 → 檢索 → 根據證據回答」。"},
+{id:2,title:"設定合約到期提醒",level:"初級｜資料擷取＋流程觸發",ask:"這份合約何時到期？請在到期前 30 天提醒負責人。",contract:"青禾設計與北辰通路年度服務合約",clauses:[["第二條｜合約期間","本合約自 2027 年 1 月 1 日起生效，至 <mark>2027 年 12 月 31 日</mark>止。"],["第九條｜續約","任一方如不續約，應於到期日前 60 日以書面通知。"]],target:"合約到期日為 2027 年 12 月 31 日；應於 2027 年 12 月 1 日前 30 天提醒負責人。",required:["chunk","embed","vector","retrieve","rag","llm","prompt","workflow","api"],hint:"先從合約找出到期日，再計算提前 30 天的日期，最後安排通知流程。Workflow 負責流程，API 負責串接通知系統。",why:"本題比查詢多了「日期擷取、日期運算、排程與外部通知」；只會回答還不等於真的建立提醒。"},
+{id:3,title:"整理合約重點摘要",level:"中級｜多段落理解與整理",ask:"請整理這份合約的期間、付款、交貨與違約責任四項重點。",contract:"宏岳設備與新澄製造設備採購合約",clauses:[["第三條｜交貨","賣方應於訂單確認後 <mark>45 個工作日</mark>內完成交貨。"],["第四條｜付款","買方於驗收完成後 30 日內支付總價款。"],["第七條｜保固","設備驗收日起提供 12 個月保固。"],["第八條｜逾期責任","每逾期一日，按未交貨部分價款 0.1% 計收違約金。"]],target:"重點：交貨期限 45 個工作日；驗收後 30 日付款；保固 12 個月；逾期每日按未交貨部分價款 0.1% 計違約金。",required:["chunk","embed","vector","retrieve","rag","llm","prompt","eval"],hint:"摘要要涵蓋多個條款，不是只找一段。Prompt 要指定摘要欄位；Evaluation 要檢查四個重點有沒有漏掉。",why:"本題需要跨多個段落檢索、整合與格式化，並用測試確認摘要完整性。"},
+{id:4,title:"比對兩份合約版本",level:"進階｜資料清理＋差異分析",ask:"新版合約相較舊版，付款期限與逾期違約金有何變更？",contract:"版本比對：安達商貿採購合約 V1 / V2",clauses:[["V1｜付款條款","買方應於驗收完成後 <mark>45 日內</mark>付款。"],["V1｜違約責任","逾期付款按未付款金額每日 0.05% 計算。"],["V2｜付款條款","買方應於驗收完成後 <mark>30 日內</mark>付款。"],["V2｜違約責任","逾期付款按未付款金額每日 <mark>0.1%</mark> 計算。"]],target:"付款期限由 45 日縮短為 30 日；逾期付款違約金由每日 0.05% 提高至每日 0.1%。",required:["clean","chunk","embed","vector","retrieve","rag","llm","prompt","eval"],hint:"兩份版本的文字可能有格式差異，先整理資料，再分辨 V1 與 V2 的條款，最後比較數值。",why:"本題的難點是版本與資料一致性。若文件版本標籤混亂，檢索到正確文字也可能比較錯。"},
+{id:5,title:"判斷逾期風險與計算違約金",level:"挑戰｜多條款＋數值＋安全檢核",ask:"設備延遲 5 天，未交貨部分價款為 200,000 元。依合約應計多少違約金？",contract:"立方科技與光禾企業設備交付合約",clauses:[["第六條｜交貨","賣方應於 2027 年 3 月 1 日前交貨。"],["第九條｜逾期責任","若賣方延遲交貨，每逾期一日，按未交貨部分價款 <mark>0.1%</mark> 計算違約金。"],["第十條｜責任上限","違約金累計上限為未交貨部分價款的 10%。"]],target:"每日違約金為 200 元；延遲 5 天共 1,000 元，未達 10% 上限。正式計算仍須由授權人員核對條款與天數。",required:["chunk","embed","vector","retrieve","rag","llm","prompt","agent","guard","eval"],hint:"除了找出條款，還要正確帶入金額與天數、遵守責任上限，並避免 AI 把模擬結果當成正式法律結論。",why:"本題整合檢索、計算步驟、Agent 任務執行、安全護欄與測試；AI 提供試算，正式決策仍需人工確認。"}
+];
+const partOptions=[
+["ocr","OCR 文字辨識"],["clean","Data Cleaning 資料清理"],["chunk","Chunking 文字切塊"],["embed","Embedding 向量化"],["vector","Vector Database 向量資料庫"],["retrieve","Retrieval 檢索"],["rag","RAG 檢索增強生成"],["llm","LLM 大型語言模型"],["prompt","Prompt 提示詞"],["workflow","Workflow 工作流程"],["agent","AI Agent 智能代理"],["api","API 系統介面"],["guard","Guardrails 安全護欄"],["eval","Evaluation 成效評估"],["monitor","Monitoring 系統監控"]
+];
+const level3=[
+{title:"第一關｜需求範圍判斷",ask:"客戶下週要讓 20 位員工試用合約助理，但工程只剩 3 個工作天。你怎麼定義第一版？",choices:[["a","一次做完合約問答、摘要、提醒、版本比對與自動簽核。","範圍過大，三天內難以驗收。"],["b","先交付付款／交貨條款查詢，限定一種合約格式與 20 位試用者。","先聚焦核心價值，建立可驗收的 MVP。"],["c","先做漂亮的聊天介面，知識庫之後再補。","介面不是核心風險，回答沒有依據就無法試用。"]],correct:"b",hint:"先問：下週試用最重要要驗證什麼？三天內什麼功能可被可靠驗收？"},
+{title:"第二關｜風險與優先順序",ask:"測試發現掃描合約 OCR 有 15% 條文辨識錯誤，而且不同客戶的資料可能互相查到。先處理什麼？",choices:[["a","先改善聊天回覆速度，錯字可以之後修。","速度不是當前最大風險。"],["b","先處理資料隔離，再修正文件辨識並重測關鍵條款。","資料外洩與錯誤條款都屬於上線阻斷風險。"],["c","先讓所有使用者開始試用，收集更多真實問題。","未處理資料隔離前不能開放試用。"]],correct:"b",hint:"把風險分成：資料安全、答案正確、體驗優化。哪一項一旦出錯後果最嚴重？"},
+{title:"第三關｜交付與驗收決策",ask:"工程師說功能已完成，但還沒有測試不同客戶權限，也沒有標準測試題。你如何回覆客戶？",choices:[["a","照原定日期上線，請客戶自行測試。","把品質責任轉嫁給客戶，缺乏驗收依據。"],["b","先定義 10 題關鍵測試、權限隔離測試與通過門檻，再確認試用範圍及日期。","把模糊的完成轉成可驗收條件，並讓日期依測試結果決定。"],["c","要求工程師保證不會出錯，不需要測試。","AI 系統無法用口頭保證取代測試。"]],correct:"b",hint:"PM 要把「做好了」變成可量測的驗收標準，包含功能、資料權限與例外情況。"}
+];
+let level=1,termIndex=0,stageIndex=0,build=[],decisionIndex=0,level3Results=[];
+const STORE="aiPmLabStatsV2";
+let stats=loadStats();
+function loadStats(){try{return JSON.parse(localStorage.getItem(STORE))||{1:{success:0,failure:0,log:[]},2:{success:0,failure:0,log:[]},3:{success:0,failure:0,log:[]}}}catch(e){return {1:{success:0,failure:0,log:[]},2:{success:0,failure:0,log:[]},3:{success:0,failure:0,log:[]}}}}
+function saveStats(){localStorage.setItem(STORE,JSON.stringify(stats))}
+function record(ok,detail){const s=stats[level];s[ok?"success":"failure"]++;s.log.unshift({ok,detail,time:new Date().toLocaleString("zh-TW",{hour12:false})});s.log=s.log.slice(0,30);saveStats();renderStats();renderObservations()}
+function renderStats(){const s=stats[level];$("stats-strip").innerHTML='<div class="stat"><span>本 Level 成功次數</span><strong>'+s.success+'</strong></div><div class="stat"><span>本 Level 失敗次數</span><strong>'+s.failure+'</strong></div><div class="stat"><span>累積挑戰次數</span><strong>'+(s.success+s.failure)+'</strong></div>'}
+function renderObservations(){const log=stats[level].log;$("observation-content").innerHTML=log.length?'<div class="record-list">'+log.map(x=>'<div class="record '+(x.ok?"success":"failure")+'"><span class="status">'+(x.ok?"✓ 成功":"✕ 失敗")+'</span><span>'+x.detail+'</span><time>'+x.time+'</time></div>').join("")+'</div>':'<div class="empty-record">目前還沒有紀錄。每次作答或提交流程後，系統都會記錄成功／失敗次數與觀察內容。</div>'}
+function showHint(text){const el=$("hint-area");if(el){el.hidden=false;el.textContent="提示："+text}}
+function hintButton(text){return '<div class="action-row"><button class="secondary-btn" id="hint-btn">💡 顯示提示</button></div><div class="hint-box" id="hint-area" hidden></div>'}
+function renderLevel1(){const q=terms[termIndex];$("stage-title").textContent="術語解釋配對";$("stage-count").textContent="第 "+(termIndex+1)+" / "+terms.length+" 題";$("game-content").innerHTML='<div class="task-card"><div class="task-kicker">TERM MATCHING｜讀解釋選術語</div><h4>這段解釋描述的是哪一個 AI 術語？</h4><p>'+q.desc+'</p><p><b>情境例子：</b>'+q.example+'</p></div><div class="options">'+q.opts.map(o=>'<button class="option" data-answer="'+o+'">'+o+'</button>').join("")+'</div>'+hintButton(q.hint)+'<div id="answer-feedback" class="feedback">選出最符合解釋的術語。答錯也沒關係，可以從解析中學習。</div><div class="action-row"><button class="primary-btn" id="next-btn" disabled>'+(termIndex===terms.length-1?"完成本 Level":"下一題")+' →</button></div>';
+$("hint-btn").onclick=()=>showHint(q.hint);document.querySelectorAll(".option").forEach(b=>b.onclick=()=>{if(b.disabled)return;const ok=b.dataset.answer===q.term;document.querySelectorAll(".option").forEach(x=>{x.disabled=true;if(x.dataset.answer===q.term)x.classList.add("correct")});if(!ok)b.classList.add("wrong");$("answer-feedback").className="feedback "+(ok?"good":"bad");$("answer-feedback").innerHTML=(ok?"答對了！":"再認識一次：正確答案是 "+q.term+"。")+"<br>"+q.term+"（"+q.name+"）："+q.desc+"<br>PM 觀察：知道技術名稱之外，也要能說明它的輸入、輸出與驗收方式。";record(ok,q.term+"｜"+(ok?"正確配對":"答錯，正解："+q.term));$("next-btn").disabled=false});$("next-btn").onclick=()=>{if(termIndex<terms.length-1){termIndex++;renderLevel1()}else{$("game-content").innerHTML='<div class="feedback good">完成術語新手村！你已完成 '+terms.length+' 題配對。建議回顧答錯的術語，再挑戰 Level 2。</div><button class="primary-btn" id="restart-l1">重新練習</button>'; $("restart-l1").onclick=()=>{termIndex=0;renderLevel1()};$("stage-count").textContent="已完成"}}}
+function renderContract(stage){return '<div class="contract"><div class="contract-head"><span>📄 '+stage.contract+'</span><span>模擬合約</span></div><h4>合約內容摘錄</h4>'+stage.clauses.map(c=>'<div class="clause"><b>'+c[0]+'</b><p>'+c[1]+'</p></div>').join("")+'</div>'}
+function renderLevel2(){const st=stages[stageIndex];build=[];$("stage-title").textContent="技術流程組裝｜"+st.level;$("stage-count").textContent="第 "+(stageIndex+1)+" / 5 關";$("game-content").innerHTML='<div class="task-card"><div class="task-kicker">MISSION '+String(st.id).padStart(2,"0")+'｜'+st.level+'</div><h4>'+st.title+'</h4><p><b>使用者任務：</b>'+st.ask+'</p>'+renderContract(st)+'</div><div class="field"><label for="part-select">AI 零件庫｜選擇要加入流程的技術</label></div><div class="select-row"><div class="field"><select id="part-select"><option value="">請選擇技術零件…</option>'+partOptions.map(p=>'<option value="'+p[0]+'">'+p[1]+'</option>').join("")+'</select></div><button class="primary-btn" id="add-part">＋ 加入流程</button></div><div><b class="small-heading">你的技術流程</b><div id="build-list" class="build-list"><div class="empty-record">尚未加入零件。請使用上方下拉選單。</div></div></div><div class="action-row"><button class="primary-btn" id="run-stage">▶ 執行流程測試</button><button class="secondary-btn" id="clear-build">清空流程</button></div>'+hintButton(st.hint)+'<div id="stage-feedback" class="feedback">依照任務需求組裝必要技術。完成後執行測試，觀察是否能正確完成任務。</div>';
+$("hint-btn").onclick=()=>showHint(st.hint);$("add-part").onclick=()=>{const id=$("part-select").value;if(!id)return;if(build.includes(id)){$("stage-feedback").textContent="這個零件已經加入流程。";return}build.push(id);renderBuildList();$("part-select").value=""};$("clear-build").onclick=()=>{build=[];renderBuildList();$("stage-feedback").textContent="流程已清空，重新組裝看看。"};$("run-stage").onclick=runStage;renderBuildList()}
+function renderBuildList(){$("build-list").innerHTML=build.length?build.map((id,i)=>'<div class="build-item"><b>'+String(i+1).padStart(2,"0")+'</b><span>'+partOptions.find(p=>p[0]===id)[1]+'</span><button class="remove" data-id="'+id+'">移除</button></div>').join(""):'<div class="empty-record">尚未加入零件。請使用上方下拉選單。</div>';document.querySelectorAll(".remove").forEach(b=>b.onclick=()=>{build=build.filter(x=>x!==b.dataset.id);renderBuildList()})}
+function runStage(){const st=stages[stageIndex],missing=st.required.filter(x=>!build.includes(x)),ok=missing.length===0;const fb=$("stage-feedback");fb.className="feedback "+(ok?"good":"bad");fb.innerHTML=ok?"流程通過！<br><b>模擬 AI 結果：</b>"+st.target+"<br><br><b>為什麼這樣組？</b>"+st.why:"流程尚未通過。<br><b>還缺少：</b>"+missing.map(x=>partOptions.find(p=>p[0]===x)?.[1]||x).join("、")+"<br><br>檢查每個零件是否負責任務中的必要步驟，再重新測試。";record(ok,st.title+"｜"+(ok?"流程通過":"缺少 "+missing.length+" 個必要零件"));if(ok){const old=$("stage-next");if(old)old.remove();const btn=document.createElement("button");btn.id="stage-next";btn.className="primary-btn";btn.textContent=stageIndex===4?"完成 Level 2 →":"下一關 →";btn.onclick=()=>{if(stageIndex<4){stageIndex++;renderLevel2()}else{$("game-content").innerHTML='<div class="feedback good">Level 2 五關全部完成！你已練習單一查詢、提醒流程、多段摘要、版本比較與條款試算。接下來進入 Level 3，學習如何管理專案。</div><button class="primary-btn" id="go-l3">進入 Level 3 專案救援 →</button>';$("go-l3").onclick=()=>setLevel(3)} };$("game-content").appendChild(btn)}}
+function renderLevel3(){const d=level3[decisionIndex];$("stage-title").textContent="PM 決策模擬｜需求到交付";$("stage-count").textContent="第 "+(decisionIndex+1)+" / 3 個決策";$("game-content").innerHTML='<div class="difference"><div><b>LEVEL 2 在做什麼？</b><p>你是技術組裝者：選擇系統元件，讓特定 AI 任務能正確執行。</p></div><div><b>LEVEL 3 在做什麼？</b><p>你是專案經理：決定先做什麼、承擔哪些風險、怎麼驗收與溝通交付。</p></div></div><div class="task-card"><div class="task-kicker">PROJECT RESCUE｜決策 '+(decisionIndex+1)+'</div><h4>'+d.title+'</h4><p>'+d.ask+'</p></div><div class="decision-grid">'+d.choices.map(c=>'<button class="decision" data-choice="'+c[0]+'"><strong>'+c[1]+'</strong><small>點選查看決策後果</small></button>').join("")+'</div>'+hintButton(d.hint)+'<div id="decision-feedback" class="feedback">選擇一個方案，觀察這個決策對專案的影響。</div>';
+$("hint-btn").onclick=()=>showHint(d.hint);document.querySelectorAll(".decision").forEach(b=>b.onclick=()=>{document.querySelectorAll(".decision").forEach(x=>x.disabled=true);const choice=d.choices.find(c=>c[0]===b.dataset.choice);const ok=b.dataset.choice===d.correct;b.style.borderColor=ok?"#65b995":"#e39a94";$("decision-feedback").className="feedback "+(ok?"good":"bad");$("decision-feedback").innerHTML=(ok?"決策合理！":"這個決策有風險。")+"<br>"+choice[2]+"<br><br><b>PM 要學會：</b>"+d.hint;record(ok,d.title+"｜"+(ok?"決策合理":"需改善決策"));const btn=document.createElement("button");btn.className="primary-btn";btn.style.marginTop="12px";btn.textContent=decisionIndex===2?"完成專案救援":"下一個決策 →";btn.onclick=()=>{if(decisionIndex<2){decisionIndex++;renderLevel3()}else{$("game-content").innerHTML='<div class="feedback good">專案救援完成！你已經練習需求範圍、風險排序與驗收交付。這些是 AI PM 的核心工作，不是單純把技術零件接起來。</div><button class="secondary-btn" id="again-l3">重新挑戰</button>';$("again-l3").onclick=()=>{decisionIndex=0;renderLevel3()}}};$("game-content").appendChild(btn)})}
+function setLevel(n){level=n;document.querySelectorAll(".level").forEach(b=>b.classList.toggle("active",Number(b.dataset.level)===level));$("level-label").textContent="LEVEL "+level+" / 3";$("progress-bar").style.width=(level/3*100)+"%";const info={1:["認識 AI 常見術語","閱讀解釋，選出對應的技術名稱。","📘"],2:["組裝 AI 技術流程","五個合約任務，從單一查詢逐步進階到風險試算。","⚙️"],3:["扮演 AI PM，救援專案","從需求範圍、風險排序到驗收交付，做出 PM 決策。","🚨"]}[level];$("mission-title").textContent=info[0];$("mission-desc").textContent=info[1];$("mission-icon").textContent=info[2];renderStats();renderObservations();if(level===1){termIndex=0;renderLevel1()}if(level===2){stageIndex=0;renderLevel2()}if(level===3){decisionIndex=0;renderLevel3()}}
+document.querySelectorAll(".level").forEach(b=>b.onclick=()=>setLevel(Number(b.dataset.level)));$("clear-log").onclick=()=>{if(!confirm("確定清除這個 Level 的成功／失敗紀錄？"))return;stats[level]={success:0,failure:0,log:[]};saveStats();renderStats();renderObservations()};setLevel(1);
