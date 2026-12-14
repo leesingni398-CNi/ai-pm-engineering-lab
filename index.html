@@ -1,48 +1,26 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#111827">
-  <title>AI PM 工程實驗室</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><meta name="theme-color" content="#111827">
+<title>AI PM 工程實驗室</title><link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
-    <div><div class="eyebrow">AI PROJECT MANAGEMENT LEARNING GAME</div><h1>🧪 AI PM 工程實驗室</h1><p>把 AI 技術零件組起來，親手理解一個 AI 專案怎麼運作。</p></div>
-    <div class="progress-wrap"><span id="level-label">LEVEL 1 / 3</span><div class="progress"><i id="progress-bar"></i></div></div>
-  </header>
-  <main>
-    <nav class="levels" aria-label="遊戲難度">
-      <button class="level active" data-level="1"><b>LEVEL 1</b><span>零件新手村</span><small>認識 AI 術語</small></button>
-      <button class="level" data-level="2"><b>LEVEL 2</b><span>AI 電路工程師</span><small>組裝技術流程</small></button>
-      <button class="level" data-level="3"><b>LEVEL 3</b><span>AI PM 專案救援</span><small>做出專案決策</small></button>
-    </nav>
-    <section class="mission-banner"><div><span class="tag">本關任務</span><h2 id="mission-title">認識 AI 助理的基本零件</h2><p id="mission-desc">先從零件庫選一個技術，看看它在合約 AI 助理裡負責什麼工作。</p></div><div class="mission-icon" id="mission-icon">🧩</div></section>
-    <section class="workspace">
-      <aside class="panel parts-panel">
-        <div class="panel-heading"><div><span class="step">01</span><h3>AI 零件庫</h3></div><span class="hint">點擊零件加入</span></div>
-        <div id="parts-list"></div>
-      </aside>
-      <section class="panel build-panel">
-        <div class="panel-heading"><div><span class="step">02</span><h3>流程組裝台</h3></div><button class="text-btn" id="clear-btn">清空重來 ↺</button></div>
-        <p class="subtle">試著把需要的技術放進流程。零件順序也會影響系統如何運作。</p>
-        <div id="build-area" class="build-area"><div class="empty-state"><span>＋</span><b>從左邊選擇第一個零件</b><small>你可以逐步組裝，不用一次答對。</small></div></div>
-        <button class="primary-btn" id="run-btn">▶ 執行實驗</button>
-        <div id="feedback" class="feedback" aria-live="polite">完成組裝後，按下執行實驗，看看 AI 能不能正確回答。</div>
-      </section>
-      <aside class="panel result-panel">
-        <div class="panel-heading"><div><span class="step">03</span><h3>合約 AI 助理</h3></div><span class="live"><i></i> 模擬環境</span></div>
-        <div class="document"><div class="doc-top"><span>📄 合約文件</span><span>CONTRACT #A-2026</span></div><h4>產品採購合約</h4><p>第六條｜付款方式</p><blockquote>買方應於收到賣方發票及貨品驗收完成後 <strong>30 日內</strong>，以銀行轉帳方式支付全部款項。</blockquote><p>第七條｜交貨期限</p><blockquote>賣方應於雙方確認訂單後 45 個工作日內完成交貨。</blockquote><p>第八條｜違約責任</p><blockquote>若延遲交貨，每逾期一日，按該批貨款總額千分之一計算違約金。</blockquote></div>
-        <div class="question"><span>員工提出問題</span><b>「這份合約的付款期限是幾天？」</b></div>
-        <div class="answer" id="answer"><span>AI 助理回答</span><p>等待你組裝 AI 系統並執行實驗……</p></div>
-        <div class="system-state" id="system-state">系統狀態：尚未執行</div>
-      </aside>
-    </section>
-    <section class="panel explain-panel"><div class="panel-heading"><div><span class="step">04</span><h3>學習筆記</h3></div><span class="hint">把技術變成 PM 能力</span></div><div id="learning-note"><p>點選左側任一零件，這裡會用白話解釋它的用途、輸入與輸出，以及 PM 應該確認的事情。</p></div></section>
-    <section class="panel challenge-panel" id="pm-challenge" hidden><div class="panel-heading"><div><span class="step">05</span><h3>PM 專案救援任務</h3></div><span class="tag warning">LEVEL 3 專屬</span></div><div id="challenge-content"></div></section>
-    <footer>學習用途｜本網站以預設規則模擬 AI 系統，不會上傳文件，也不會呼叫真正的 AI 模型。</footer>
-  </main>
-  <script src="app.js"></script>
-</body>
-</html>
+<header class="topbar"><div><div class="eyebrow">AI PROJECT MANAGEMENT LEARNING GAME</div><h1>🧪 AI PM 工程實驗室</h1><p>從認識 AI 術語、組裝技術流程，到做出真正的 PM 專案決策。</p></div><div class="progress-wrap"><span id="level-label">LEVEL 1 / 3</span><div class="progress"><i id="progress-bar"></i></div></div></header>
+<main>
+<nav class="levels" aria-label="遊戲難度">
+<button class="level active" data-level="1"><b>LEVEL 1</b><span>AI 術語新手村</span><small>看解釋，選出正確術語</small></button>
+<button class="level" data-level="2"><b>LEVEL 2</b><span>AI 電路工程師</span><small>5 關流程組裝挑戰</small></button>
+<button class="level" data-level="3"><b>LEVEL 3</b><span>AI PM 專案救援</span><small>處理需求、時程與風險</small></button>
+</nav>
+<section class="mission-banner"><div><span class="tag">本關任務</span><h2 id="mission-title">認識 AI 常見術語</h2><p id="mission-desc">閱讀解釋，選出對應的技術名稱。</p></div><div class="mission-icon" id="mission-icon">📘</div></section>
+<section class="stats-strip" id="stats-strip"></section>
+<section class="panel game-panel">
+<div class="panel-heading"><div><span class="step">01</span><h3 id="stage-title">術語配對挑戰</h3></div><span class="hint" id="stage-count">第 1 / 10 題</span></div>
+<div id="game-content"></div>
+</section>
+<section class="panel observation-panel">
+<div class="panel-heading"><div><span class="step">02</span><h3>觀察記錄</h3></div><button class="text-btn" id="clear-log">清除本機紀錄</button></div>
+<div id="observation-content"></div>
+</section>
+<footer>學習用途｜本網站為規則式互動模擬，不會上傳文件，也不會呼叫真正的 AI 模型。紀錄僅保存在目前瀏覽器。</footer>
+</main><script src="app.js"></script></body></html>
