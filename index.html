@@ -22,5 +22,31 @@
 <div class="panel-heading"><div><span class="step">02</span><h3>觀察記錄</h3></div><button class="text-btn" id="clear-log">清除本機紀錄</button></div>
 <div id="observation-content"></div>
 </section>
-<footer>學習用途｜本網站為規則式互動模擬，不會上傳文件，也不會呼叫真正的 AI 模型。紀錄僅保存在目前瀏覽器。</footer>
+
+<section class="panel roadmap-panel" id="ai-roadmap">
+  <div class="roadmap-heading">
+    <div><span class="step">03</span><div><span class="roadmap-kicker">FUTURE AI FEATURES</span><h3>AI 功能擴充藍圖</h3><p>讓固定題庫負責正確性，讓 AI 負責個人化解釋、真實示範與開放式練習。</p></div></div>
+    <span class="roadmap-status">規劃中・尚未啟用</span>
+  </div>
+  <div class="roadmap-principle">
+    <b>核心設計原則</b>
+    <div class="principle-grid">
+      <div><strong>📘 固定題庫</strong><span>正式答案、對錯判斷與標準計分</span></div>
+      <div><strong>🤖 AI 模型</strong><span>個人化解釋、示範、回饋與情境互動</span></div>
+      <div><strong>⚙️ 程式邏輯</strong><span>分數、作答紀錄、統計與流程驗證</span></div>
+      <div><strong>🗂️ 知識庫</strong><span>提供術語、定義與教學資料作為回答依據</span></div>
+    </div>
+    <p class="principle-note">AI 不直接決定固定題庫的正確答案；重要內容須有來源、測試與人工確認。</p>
+  </div>
+  <div class="roadmap-grid">
+    <article class="roadmap-card priority-high"><div class="roadmap-card-top"><span class="roadmap-number">01</span><span class="priority">優先實作</span></div><h4>💡 錯題助教</h4><p>答錯後，針對玩家選錯的選項解釋混淆原因，再用生活案例重新說明術語。</p><div class="roadmap-meta"><span>模型</span><span>提示詞</span><span>知識庫（67 個術語）</span></div><small>難度：低｜限制 AI 只能依據題庫資料回答。</small></article>
+    <article class="roadmap-card priority-high"><div class="roadmap-card-top"><span class="roadmap-number">02</span><span class="priority">高教學價值</span></div><h4>🧪 真實跑一次流程</h4><p>第二關組裝完成後，實際用範例合約執行；逐一拿掉檢索、護欄等零件，觀察幻覺或越權回答等差異。</p><div class="roadmap-meta"><span>模型</span><span>RAG</span><span>護欄</span></div><small>難度：中｜讓玩家看到零件對輸出結果的實際影響。</small></article>
+    <article class="roadmap-card"><div class="roadmap-card-top"><span class="roadmap-number">03</span><span class="priority">進階練習</span></div><h4>✍️ 開放式 PM 作答與評分</h4><p>玩家用自己的話回答專案情境，AI 依需求理解、風險判斷、溝通與執行等標準給回饋。</p><div class="roadmap-meta"><span>模型</span><span>提示詞</span><span>評估標準</span></div><small>難度：中｜先建立評分規準，並用人工評分範例校準。</small></article>
+    <article class="roadmap-card"><div class="roadmap-card-top"><span class="roadmap-number">04</span><span class="priority">後續擴充</span></div><h4>🎲 動態出題</h4><p>同一術語改寫成不同工作情境，產生新題目，降低只靠背答案過關的情況。</p><div class="roadmap-meta"><span>模型</span><span>提示詞</span><span>題目驗證</span></div><small>難度：中高｜AI 生成題須檢查答案與選項，審核後才能成為正式題目。</small></article>
+    <article class="roadmap-card"><div class="roadmap-card-top"><span class="roadmap-number">05</span><span class="priority">個人化學習</span></div><h4>📊 弱點診斷</h4><p>先由程式統計答題紀錄，找出較弱的模組（例如 RAG、安全或資料處理），再由 AI 解讀並推薦練習方向。</p><div class="roadmap-meta"><span>作答資料</span><span>統計</span><span>模型建議</span></div><small>難度：低｜統計交給程式，AI 只負責說明建議。</small></article>
+    <article class="roadmap-card"><div class="roadmap-card-top"><span class="roadmap-number">06</span><span class="priority">最後階段</span></div><h4>🎭 角色扮演</h4><p>AI 扮演客戶、法務或工程師，提出衝突需求，讓玩家練習澄清、協調、談判與風險溝通。</p><div class="roadmap-meta"><span>模型</span><span>提示詞</span><span>代理／對話流程</span></div><small>難度：高｜需設計角色邊界、情境規則與對話控管。</small></article>
+  </div>
+  <div class="roadmap-footer"><b>建議開發順序：</b>錯題助教 → 真實流程示範 → 開放式 PM 作答 → 弱點診斷 → 動態出題 → 角色扮演。<br><span>目前網站仍以固定題庫與規則式模擬運作；以上是後續擴充規劃，不代表功能已經上線。</span></div>
+</section>
+\n<footer>學習用途｜目前核心遊戲為規則式互動模擬，不會上傳文件，也不會呼叫真正的 AI 模型。AI 功能擴充藍圖為規劃項目；紀錄僅保存在目前瀏覽器。</footer>
 </main><script src="app.js"></script></body></html>
